@@ -1,18 +1,19 @@
-import * as ReactDOM from "react-dom/client";
-import { createBrowserRouter, RouterProvider } from "react-router-dom";
+import { createBrowserRouter, Link } from "react-router-dom";
 import HomePage from "../home/home.tsx";
 
 export const routers = createBrowserRouter([
+  {
+    path: "/",
+    element: <HomePage />,
+  },
   {
     path: "/home",
     element: <HomePage />,
   },
   {
-    path: "/teste",
-    element: <div>Teste</div>,
-  }
+    path: "/demo",
+    element: (
+        <h1 className="text-4xl">teste.</h1>
+    ),    
+  },
 ]);
-
-ReactDOM.createRoot(document.getElementById("root")!).render(
-    <RouterProvider router={routers} />
-);

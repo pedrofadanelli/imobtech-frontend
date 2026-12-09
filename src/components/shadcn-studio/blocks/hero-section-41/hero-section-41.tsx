@@ -1,186 +1,81 @@
-'use client'
+import { ArrowRight, Building2, House, MapPin, Sparkles } from 'lucide-react'
+import { Link } from 'react-router-dom'
 
-import { useEffect, useState, useRef, useCallback } from 'react'
+const HeroSection = () => (
+  <main className="min-h-screen overflow-hidden bg-[#faf9f6] text-[#20251f]">
+    <header className="mx-auto flex max-w-7xl items-center justify-between px-6 py-6 lg:px-10">
+      <Link to="/" className="flex items-center gap-2.5 font-semibold tracking-tight">
+        <span className="flex size-10 items-center justify-center rounded-xl bg-[#26392f] text-white">
+          <Building2 size={20} />
+        </span>
+        <span className="text-xl">ImobTech</span>
+      </Link>
+      <nav className="hidden items-center gap-8 text-sm text-[#626a62] md:flex">
+        <a className="transition hover:text-[#26392f]" href="#sobre">Sobre nós</a>
+        <a className="transition hover:text-[#26392f]" href="#experiencia">A experiência</a>
+      </nav>
+      <Link
+        to="/demo"
+        className="inline-flex items-center gap-2 rounded-full bg-[#26392f] px-5 py-3 text-sm font-medium text-white transition hover:bg-[#354c3f]"
+      >
+        Acessar demo <ArrowRight size={16} />
+      </Link>
+    </header>
 
-import Autoplay from 'embla-carousel-autoplay'
+    <section id="sobre" className="mx-auto grid max-w-7xl items-center gap-12 px-6 pb-20 pt-10 md:pb-28 lg:grid-cols-2 lg:gap-16 lg:px-10 lg:pt-16">
+      <div className="max-w-xl">
+        <span className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#dfe4dc] bg-white/70 px-4 py-2 text-sm text-[#58675b]">
+          <Sparkles size={15} /> Tecnologia para o mercado imobiliário
+        </span>
+        <h1 className="text-5xl leading-[1.08] font-semibold tracking-[-0.05em] text-balance sm:text-6xl lg:text-7xl">
+          Encontrar um novo lar pode ser <span className="text-[#71846f]">mais simples.</span>
+        </h1>
+        <p className="mt-6 max-w-lg text-lg leading-8 text-[#687068]">
+          Estamos criando uma experiência digital mais clara e acolhedora para quem busca o próximo lugar para chamar de casa.
+        </p>
+        <div className="mt-9 flex flex-wrap items-center gap-4">
+          <Link
+            to="/demo"
+            className="inline-flex items-center gap-2 rounded-full bg-[#26392f] px-6 py-4 font-medium text-white transition hover:bg-[#354c3f]"
+          >
+            Conheça nosso demo <ArrowRight size={18} />
+          </Link>
+          <a href="#experiencia" className="rounded-full px-5 py-4 font-medium text-[#526052] transition hover:bg-[#eef0e9]">
+            Saiba mais
+          </a>
+        </div>
+        <div className="mt-12 flex items-center gap-3 text-sm text-[#687068]">
+          <MapPin size={17} className="text-[#71846f]" />
+          <span>Uma nova forma de viver o mercado imobiliário</span>
+        </div>
+      </div>
 
-import { Button } from '@/components/ui/button'
-import { type CarouselApi, Carousel, CarouselContent, CarouselItem } from '@/components/ui/carousel'
-import { cn } from '@/lib/utils'
-import { ArrowRightIcon } from "lucide-react"
-import fotocapadashboard from '@/assets/images/fotocapadashboard.png'
-import fotosecdashboard from '@/assets/images/fotosecdashboard.png'
-import { Navigate } from 'react-router'
-import {AppSidebar} from '@/components/app-sidebar'
-
-export type MenuData = {
-  id: number
-  img: string
-  imgAlt: string
-  userAvatar: string
-  userComment: string
-}
-
-const HeroSection = ({ menudata }: { menudata: MenuData[] }) => {
-  const [mainApi, setMainApi] = useState<CarouselApi>()
-  const [thumbApi, setThumbApi] = useState<CarouselApi>()
-  const [commentsApi, setCommentsApi] = useState<CarouselApi>()
-  const [current, setCurrent] = useState(0)
-
-  useEffect(() => {
-    if (!mainApi) {
-      return
-    }
-    setCurrent(mainApi.selectedScrollSnap())
-    mainApi.on('select', () => {
-      const selectedIndex = mainApi.selectedScrollSnap()
-
-      setCurrent(selectedIndex)
-
-      // Sync all carousels with main carousel
-      thumbApi?.scrollTo(selectedIndex)
-      commentsApi?.scrollTo(selectedIndex)
-    })
-  }, [mainApi, thumbApi, commentsApi])
-
-  useEffect(() => {
-    if (!thumbApi) {
-      return
-    }
-
-    thumbApi.on('select', () => {
-      const selectedIndex = thumbApi.selectedScrollSnap()
-
-      setCurrent(selectedIndex)
-
-      // Sync main and comments carousel with thumbnail carousel
-      mainApi?.scrollTo(selectedIndex)
-      commentsApi?.scrollTo(selectedIndex)
-    })
-  }, [thumbApi, mainApi, commentsApi])
-
-  useEffect(() => {
-    if (!commentsApi) {
-      return
-    }
-
-    commentsApi.on('select', () => {
-      const selectedIndex = commentsApi.selectedScrollSnap()
-
-      setCurrent(selectedIndex)
-
-      // Sync main and thumbnail carousel with comments carousel
-      mainApi?.scrollTo(selectedIndex)
-      thumbApi?.scrollTo(selectedIndex)
-    })
-  }, [commentsApi, mainApi, thumbApi])
-
-  const handleThumbClick = useCallback(
-    (index: number) => {
-      mainApi?.scrollTo(index)
-    },
-    [mainApi]
-  )
-
-  const plugin = useRef(Autoplay({ delay: 3000, stopOnInteraction: false }))
-
-  const openHomePage = () => {
-    <Navigate to="/home" />
-  }
-
-  return (
-    <section className="flex-1 min-h-screen w-full py-12 sm:py-16 lg:py-24 bg-gradient-to-br from-[#f5f0fa] via-[#faf5f5] to-[#fff1eb]">
-      <div className='mx-auto flex h-full max-w-7xl flex-col gap-16 px-4 sm:px-6 lg:px-8'>
-        {/* Hero Header */}
-        <div className='grid grid-cols-1 gap-6 gap-y-12 md:gap-y-16 lg:grid-cols-5'>
-          <div className='flex w-full flex-col justify-center gap-5 max-lg:items-center lg:col-span-3 lg:h-95.5'>
-            <h1 className='text-3xl leading-[1.29167] font-semibold text-balance max-lg:text-center sm:text-4xl lg:text-5xl'>
-              O novo visual para a sua imobiliária
-            </h1>
-
-            <p className='text-muted-foreground max-w-xl text-xl max-lg:text-center'>
-              O novo visual para a sua imobiliária, com um design moderno e clean, para você que quer se destacar no mercado.
-            </p>
-
-            <div className='flex items-center gap-4'>
-              <Button
-                size='lg'
-                className='group relative w-fit overflow-hidden rounded-full text-base before:absolute before:inset-0 before:rounded-[inherit] before:bg-[linear-gradient(45deg,transparent_25%,rgba(255,255,255,0.5)_50%,transparent_75%,transparent_100%)] before:bg-size-[250%_250%,100%_100%] before:bg-position-[200%_0,0_0] before:bg-no-repeat before:transition-[background-position_0s_ease] before:duration-1000 hover:before:bg-position-[-100%_0,0_0] dark:before:bg-[linear-gradient(45deg,transparent_25%,rgba(0,0,0,0.2)_50%,transparent_75%,transparent_100%)]'
-                render={<a href='#' />}
-                nativeButton={false}
-                onClick={openHomePage}
-              >
-                Conheça o novo visual
-                <ArrowRightIcon className='transition-transform duration-200 group-hover:translate-x-0.5' />
-              </Button>
-              <Button
-                size='lg'
-                className='bg-primary/10 hover:bg-primary/20 [a]:hover:bg-primary/20 text-primary rounded-full text-base'
-                render={<a href='#' />}
-                nativeButton={false}
-              >
-                Contate-nos
-              </Button>
+      <div id="experiencia" className="relative mx-auto w-full max-w-xl">
+        <div className="absolute -left-8 top-12 size-32 rounded-full bg-[#e6e9df] blur-3xl" />
+        <div className="absolute -right-6 bottom-8 size-40 rounded-full bg-[#e9e2d4] blur-3xl" />
+        <div className="relative aspect-[4/4.2] overflow-hidden rounded-[2rem] border border-[#e7e8e1] bg-gradient-to-br from-[#e7e9df] via-[#f2f0e9] to-[#e8e1d4] p-4 shadow-[0_30px_80px_-40px_rgba(38,57,47,0.35)] sm:aspect-[4/3.5]">
+          <div className="flex h-full flex-col items-center justify-center rounded-[1.5rem] border border-dashed border-[#aeb7a7] bg-white/25 text-center">
+          </div>
+          <div className="absolute bottom-8 left-8 flex items-center gap-3 rounded-2xl bg-white/90 px-4 py-3 shadow-lg backdrop-blur">
+            <span className="flex size-10 items-center justify-center rounded-xl bg-[#edf0e9] text-[#526b56]">
+              <House size={19} />
+            </span>
+            <div>
+              <p className="text-sm font-semibold text-[#303a31]">Seu próximo capítulo</p>
+              <p className="text-xs text-[#788176]">Começa com o lugar certo</p>
             </div>
           </div>
-
-          <Carousel
-            className='w-full lg:col-span-2'
-            setApi={setMainApi}
-            // eslint-disable-next-line react-hooks/refs
-            plugins={[plugin.current]}
-            opts={{
-              loop: true
-            }}
-          >
-            <CarouselContent>
-              {menudata.map(item => (
-                <CarouselItem key={item.id} className='flex w-full items-center justify-center'>
-                  <img src={fotocapadashboard} alt={item.imgAlt} className='size-95 object-contain rounded-md' />
-                </CarouselItem>
-              ))}
-            </CarouselContent>
-          </Carousel>
-        </div>
-
-        <div className='grid grid-cols-1 gap-24 gap-y-12 md:gap-y-16 lg:grid-cols-5'>
-          <Carousel
-            className='relative w-full max-lg:order-2 lg:col-span-3'
-            setApi={setThumbApi}
-            opts={{
-              loop: true
-            }}
-          >
-            <div className='from-background pointer-events-none absolute inset-y-0 left-0 z-1 w-25 bg-linear-to-r via-85% to-transparent' />
-            <div className='from-background pointer-events-none absolute inset-y-0 right-0 z-1 w-25 bg-linear-to-l via-85% to-transparent' />
-            <CarouselContent className='my-1 flex'>
-              {menudata.map((item, index) => (
-                <CarouselItem
-                  key={item.id}
-                  className={cn(
-                    'basis-1/2 cursor-pointer items-center sm:basis-1/3 md:basis-1/4 lg:basis-1/3 xl:basis-1/4'
-                  )}
-                  onClick={() => handleThumbClick(index)}
-                >
-                  <div className='relative flex h-33 items-center justify-center'>
-                    <div className={cn('absolute bottom-0 -z-1', current === index ? 'text-primary' : 'text-border')}>
-                      <svg xmlns='http://www.w3.org/2000/svg' width='161' height='92' viewBox='0 0 161 92' fill='none'>
-                        <path
-                          d='M0.682517 80.6118L0.501193 39.6946C0.480127 34.9409 3.80852 30.8294 8.46241 29.8603L148.426 0.713985C154.636 -0.579105 160.465 4.16121 160.465 10.504V80.7397C160.465 86.2674 155.98 90.7465 150.453 90.7397L10.6701 90.5674C5.16936 90.5607 0.706893 86.1125 0.682517 80.6118Z'
-                          stroke='currentColor'
-                        />
-                      </svg>
-                    </div>
-                    <img src={fotosecdashboard} alt={item.imgAlt} className='size-25' />
-                  </div>
-                </CarouselItem>
-              ))}
-            </CarouselContent>
-          </Carousel>
         </div>
       </div>
     </section>
-  )
-}
+
+    <footer className="border-t border-[#e9e9e2]">
+      <div className="mx-auto flex max-w-7xl flex-col gap-3 px-6 py-6 text-sm text-[#858a82] sm:flex-row sm:items-center sm:justify-between lg:px-10">
+        <span>ImobTech — tecnologia e cuidado em cada escolha.</span>
+        <span>Um novo jeito de encontrar seu lugar.</span>
+      </div>
+    </footer>
+  </main>
+)
 
 export default HeroSection
